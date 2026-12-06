@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Lost Specimen | العيّنة المفقودة</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- لوحة الرسم الرئيسية -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- طبقة الانتقال بين المناطق -->
+    <div id="scene-transition"></div>
+
+    <!-- الشريط العلوي (HUD) -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="badge-box">
+          <span class="badge-label">العيّنات المحررة:</span>
+          <span id="progress-text">0 / 8</span>
+        </div>
+        <div class="badge-box zone-badge">
+          <span id="zone-title">الممر الصامت</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" title="الصوت" aria-label="التحكم بالصوت">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">⏸</button>
+      </div>
+    </header>
+
+    <!-- تلميح التفاعل العائم -->
+    <div id="action-prompt" class="hidden">اضغط للتفاعل</div>
+
+    <!-- صندوق الحوار بأسلوب الروايات المرئية -->
+    <section id="dialogue-box" class="hidden">
+      <div class="dialogue-header">
+        <div id="speaker-name-tag">？？？</div>
+        <div id="dialogue-hint">انقر للمتابعة ▾</div>
+      </div>
+      <div id="dialogue-content">
+        <p id="dialogue-text"></p>
+        <div id="feedback-banner" class="hidden"></div>
+        <div id="choices-container" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- أزرار التحكم باللمس للهواتف والآيباد -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-left">
+        <button id="touch-left-btn" class="touch-btn" aria-label="يسار">◀</button>
+        <button id="touch-right-btn" class="touch-btn" aria-label="يمين">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-action-btn" class="touch-btn action-btn" aria-label="تفاعل">✦</button>
+        <button id="touch-jump-btn" class="touch-btn jump-btn" aria-label="قفز">▲</button>
+      </div>
+    </div>
+
+    <!-- شاشة البداية -->
+    <div id="start-screen" class="overlay-screen">
+      <div class="dreamcore-card">
+        <div class="eye-emblem">◈ SPECIMEN // 00 ◈</div>
+        <h1 class="game-title">The Lost Specimen</h1>
+        <p class="game-subtitle">العَيِّنَةُ المَفْقُودَة — متاهة الحشرات وأشباهها</p>
+        <p class="story-intro">
+          تستيقظين في ممرٍ مدرسيٍّ لا نهاية له... ذاكرتكِ ضبابية، والأبواب موصدة بأقفالٍ بيولوجية تحرسها كائنات عملاقة. أجيبي عن أسرار علم الحشرات لتستعيدي حقيقتكِ.
+        </p>
+        <div class="menu-buttons">
+          <button id="btn-start" class="primary-btn">ابدأ الرحلة (START)</button>
+          <button id="btn-start-audio" class="secondary-btn">إعدادات الصوت</button>
+        </div>
+        <div class="controls-guide">
+          <span>💻 الكمبيوتر: الأسهم / WASD للحركة، Space للقفز، E أو Enter للتفاعل</span>
+          <span>📱 الآيباد والهاتف: أزرار اللمس على الشاشة</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة الإيقاف المؤقت وإعدادات الصوت -->
+    <div id="pause-screen" class="overlay-screen hidden">
+      <div class="dreamcore-card compact-card">
+        <h2>إيقاف مؤقت & الصوت</h2>
+        <div class="slider-group">
+          <label for="music-volume">مستوى الموسيقى</label>
+          <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.55" />
+        </div>
+        <div class="slider-group">
+          <label for="sfx-volume">مستوى المؤثرات الصوتية</label>
+          <input type="range" id="sfx-volume" min="0" max="1" step="0.05" value="0.75" />
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="primary-btn">متابعة اللعب</button>
+          <button id="btn-restart" class="secondary-btn">إعادة من البداية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="end-screen" class="overlay-screen hidden">
+      <div class="dreamcore-card">
+        <div class="eye-emblem">✦ MEMORY RESTORED ✦</div>
+        <h1 class="game-title">انكشفت الحقيقة</h1>
+        <p id="ending-story" class="story-intro">
+          مع سقوط آخر قفل، يتلاشى الضباب المدرسي... تتذكرين الآن: لم تكوني ضائعة، بل كنتِ الباحثة الشابة التي دخلت محاكاة «المختبر الحي» لإعادة تصنيف الحشرات وأشباهها بعد اختلاط العيّنات. لقد أعدتِ التوازن إلى كل الممرات بنجاح!
+        </p>
+        <div class="stats-summary">
+          <span>المواجهات المكتملة: <strong>8 / 8</strong></span>
+          <span>الحالة: <strong>الذاكرة مكتملة</strong></span>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-play-again" class="primary-btn">العب مجددًا</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
+  
